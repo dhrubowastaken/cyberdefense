@@ -44,6 +44,11 @@ class CyberDefenseApp:
         self._is_initialized = True
         logger.info("CyberDefense Core Orchestrator initialized successfully.")
 
+    async def dispatch_event(self, event: LogEvent) -> None:
+        """Directly ingest and process an external live telemetry event from real systems."""
+        self.initialize()
+        await self._on_streamed_log_event(event)
+
     async def _on_streamed_log_event(self, event: LogEvent) -> None:
         """Handle individual log events streamed by LogMonitor."""
         # Active Perimeter Containment:

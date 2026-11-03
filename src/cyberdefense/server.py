@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from cyberdefense.models import ActionType
+from cyberdefense.models import ActionType, LogEvent
 from cyberdefense.response import alert_queue, firewall, audit_logger
 from cyberdefense.main import app_core
 from cyberdefense.config import settings
@@ -179,6 +179,26 @@ async def unblock_ip_address(ip: str) -> dict[str, Any]:
     return {"status": "SUCCESS", "message": f"IP {ip} unblocked successfully"}
 
 
+@router.get("/firewall/check/{ip}")
+async def check_ip_status(ip: str) -> dict[str, Any]:
+    """Check if an IP address is currently blocked by firewall containment."""
+    blocked = firewall.is_ip_blocked(ip)
+    isolated = firewall.is_host_isolated(ip)
+    rule = firewall._blocked_ips.get(ip) or firewall._isolated_hosts.get(ip)
+    return {
+        "ip": ip,
+        "is_blocked": blocked or isolated,
+        "action": "BLOCK" if (blocked or isolated) else "ALLOW",
+        "rule": rule,
+    }
+
+
+@router.get("/firewall/blocked-ips")
+async def get_blocked_ips() -> list[str]:
+    """Return all currently blocked IP addresses for high-speed sensor sync."""
+    return list(firewall._blocked_ips.keys())
+
+
 # ── Audit Trail ──────────────────────────────────────────────
 @router.get("/audit")
 async def get_audit_trail() -> list[dict[str, Any]]:
@@ -291,6 +311,22 @@ async def reset_simulation() -> dict[str, str]:
 @router.get("/simulation/progress")
 async def get_simulation_progress() -> dict[str, Any]:
     return app_core.log_monitor.get_progress()
+
+
+# ── Live External Telemetry Ingestion ────────────────────────
+@router.post("/telemetry/event")
+async def ingest_telemetry_event(event: LogEvent) -> dict[str, Any]:
+    """Ingest a live telemetry event from an external business application."""
+    await app_core.dispatch_event(event)
+    return {"status": "INGESTED", "event_id": event.id}
+
+
+@router.post("/telemetry/batch")
+async def ingest_telemetry_batch(events: list[LogEvent]) -> dict[str, Any]:
+    """Ingest a batch of live telemetry events from an external application."""
+    for event in events:
+        await app_core.dispatch_event(event)
+    return {"status": "INGESTED", "count": len(events)}
 
 
 # ══════════════════════════════════════════════════════════════════
