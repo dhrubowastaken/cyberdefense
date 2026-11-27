@@ -26,6 +26,7 @@ MANIFEST
 # ══════════════════════════════════════════════════════════════════
 # Virtual Environments & Packaging
 # ══════════════════════════════════════════════════════════════════
+**/.venv/
 .venv/
 venv/
 ENV/
@@ -35,9 +36,11 @@ env/
 # ══════════════════════════════════════════════════════════════════
 # Sensitive Credentials & Local Config
 # ══════════════════════════════════════════════════════════════════
+**/.env
 .env
 .env.local
 .env.*.local
+**/.auth_secret
 *.pem
 *.key
 *.cert
@@ -45,6 +48,7 @@ env/
 # ══════════════════════════════════════════════════════════════════
 # Testing, Coverage & Linters
 # ══════════════════════════════════════════════════════════════════
+**/.pytest_cache/
 .pytest_cache/
 .coverage
 .coverage.*
@@ -74,9 +78,13 @@ Desktop.ini
 .agents/
 
 # ══════════════════════════════════════════════════════════════════
-# Dynamic Runtime Data, Caches & Uploads
+# Dynamic Runtime Data, Databases & Uploads
 # ══════════════════════════════════════════════════════════════════
-data/.gemini_models_cache.json
-data/audit*.jsonl
-data/uploads/*
-!data/uploads/.gitkeep
+**/data/.gemini_models_cache.json
+**/data/audit*.jsonl
+**/data/audits/
+*.db
+*.sqlite
+*.sqlite3
+**/exfiltrated_*.json
+**/stolen_*.json

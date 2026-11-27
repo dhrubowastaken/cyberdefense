@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Console // ApexMart{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+    <div>
+      <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono text-[11px] font-semibold mb-2">
+        INTERNAL ADMIN CONSOLE
+      </div>
+      <h1 class="text-2xl font-bold tracking-tight text-white">Customer Accounts &amp; Billing Records</h1>
+      <p class="text-xs text-slate-400">Authorized operations view for corporate customer management.</p>
+    </div>
+
+    <a href="/api/admin/customers/export" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition shadow-lg shadow-indigo-600/30 flex items-center gap-2">
+      <i class="ph-bold ph-download-simple text-base"></i>
+      <span>Export Customer Records (JSON)</span>
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="p-4 rounded-xl glassmorphism border border-slate-800">
+      <span class="text-xs text-slate-400 block mb-1">Registered Customers</span>
+      <span class="text-2xl font-bold text-white font-mono">{{ customers|length }}</span>
+    </div>
+    <div class="p-4 rounded-xl glassmorphism border border-slate-800">
+      <span class="text-xs text-slate-400 block mb-1">Quarterly Revenue</span>
+      <span class="text-2xl font-bold text-emerald-400 font-mono">$184,920.50</span>
+    </div>
+    <div class="p-4 rounded-xl glassmorphism border border-slate-800">
+      <span class="text-xs text-slate-400 block mb-1">Billing Ledger Status</span>
+      <span class="text-sm font-bold text-emerald-400 font-mono flex items-center gap-1.5 mt-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Synchronized
+      </span>
+    </div>
+  </div>
+
+  <div class="glassmorphism rounded-2xl border border-slate-800 overflow-hidden shadow-2xl">
+    <div class="p-4 bg-slate-900/80 border-b border-slate-800 flex items-center justify-between">
+      <span class="text-xs font-bold text-white uppercase tracking-wider">Customer Billing Directory</span>
+      <span class="text-[11px] font-mono text-slate-400">Confidential</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-950/60 border-b border-slate-800 font-mono text-[11px] text-slate-400 uppercase">
+          <tr>
+            <th class="p-3.5">ID</th>
+            <th class="p-3.5">Customer Name</th>
+            <th class="p-3.5">Email</th>
+            <th class="p-3.5">Payment Card</th>
+            <th class="p-3.5">SSN (Last 4)</th>
+            <th class="p-3.5">Billing Address</th>
+            <th class="p-3.5 text-right">Balance</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/60 text-slate-300 font-mono text-[11px]">
+          {% for c in customers[:15] %}
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="p-3.5 text-slate-500">#{{ c.id }}</td>
+            <td class="p-3.5 font-semibold text-white">{{ c.full_name }}</td>
+            <td class="p-3.5 text-slate-400">{{ c.email }}</td>
+            <td class="p-3.5 text-amber-400">{{ c.credit_card_mask }}</td>
+            <td class="p-3.5 text-slate-400">***-**-{{ c.ssn_last4 }}</td>
+            <td class="p-3.5 text-slate-400">{{ c.billing_address }}</td>
+            <td class="p-3.5 text-right font-bold text-emerald-400">${{ "%.2f"|format(c.account_balance) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

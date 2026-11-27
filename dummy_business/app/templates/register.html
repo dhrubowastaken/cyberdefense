@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account // ApexMart{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto py-8 space-y-6">
+
+  <div class="text-center space-y-2">
+    <h1 class="text-2xl font-bold tracking-tight text-white">Create Customer Account</h1>
+    <p class="text-xs text-slate-400">Register to place orders and track hardware shipments.</p>
+  </div>
+
+  {% if error %}
+  <div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
+    {{ error }}
+  </div>
+  {% endif %}
+
+  <div class="glassmorphism rounded-2xl border border-slate-800 p-6 shadow-2xl space-y-4">
+    <form action="/api/auth/register" method="POST" class="space-y-4">
+      <div>
+        <label for="username" class="block text-xs font-semibold text-slate-300 mb-1.5">Username</label>
+        <input type="text" id="username" name="username" required placeholder="Choose a username"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 text-xs">
+      </div>
+
+      <div>
+        <label for="full_name" class="block text-xs font-semibold text-slate-300 mb-1.5">Full Name</label>
+        <input type="text" id="full_name" name="full_name" required placeholder="Jane Doe"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 text-xs">
+      </div>
+
+      <div>
+        <label for="email" class="block text-xs font-semibold text-slate-300 mb-1.5">Email Address</label>
+        <input type="email" id="email" name="email" required placeholder="jane@company.com"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 text-xs">
+      </div>
+
+      <div>
+        <label for="password" class="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
+        <input type="password" id="password" name="password" required placeholder="••••••••••••"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 text-xs">
+      </div>
+
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs shadow-lg shadow-indigo-600/30 transition">
+        Create Account
+      </button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

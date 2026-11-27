@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Account Settings // ApexMart{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto py-6 space-y-6">
+
+  <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-white">Account Settings</h1>
+      <p class="text-xs text-slate-400">Manage your contact information and recent orders.</p>
+    </div>
+    <span class="px-2.5 py-1 rounded-full text-xs font-mono font-semibold {% if user.role == 'admin' %}bg-amber-500/20 text-amber-300 border border-amber-500/30{% else %}bg-slate-800 text-slate-300 border border-slate-700{% endif %}">
+      Role: {{ user.role }}
+    </span>
+  </div>
+
+  {% if message %}
+  <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs flex items-center gap-2.5">
+    <i class="ph-bold ph-check-circle text-base flex-shrink-0"></i>
+    <span>{{ message }}</span>
+  </div>
+  {% endif %}
+
+  <!-- Profile Details & Update Form -->
+  <div class="glassmorphism rounded-2xl border border-slate-800 p-6 shadow-xl space-y-4">
+    <h2 class="text-sm font-bold text-slate-300 uppercase tracking-wider">Profile Information</h2>
+    <form action="/api/user/profile" method="POST" class="space-y-4 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-slate-400 mb-1">Username</label>
+          <input type="text" value="{{ user.username }}" disabled class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">
+        </div>
+        <div>
+          <label for="full_name" class="block text-slate-400 mb-1">Full Name</label>
+          <input type="text" id="full_name" name="full_name" value="{{ user.full_name }}" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200">
+        </div>
+        <div class="sm:col-span-2">
+          <label for="email" class="block text-slate-400 mb-1">Email Address</label>
+          <input type="email" id="email" name="email" value="{{ user.email }}" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200">
+        </div>
+      </div>
+      <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition">
+        Save Profile Changes
+      </button>
+    </form>
+  </div>
+
+  {% if orders %}
+  <div class="glassmorphism rounded-2xl border border-slate-800 p-6 shadow-xl space-y-3">
+    <h2 class="text-sm font-bold text-slate-300 uppercase tracking-wider">Order History</h2>
+    <div class="space-y-2 text-xs">
+      {% for o in orders %}
+      <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-4">
+        <div>
+          <div class="font-semibold text-slate-200">{{ o.product_name }}</div>
+          <div class="text-[11px] text-slate-500">{{ o.shipping_address }}</div>
+        </div>
+        <div class="text-right font-mono">
+          <div class="text-emerald-400 font-bold">${{ "%.2f"|format(o.amount) }}</div>
+          <div class="text-[10px] text-slate-400">{{ o.status }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+[project]
+name = "apexmart-demo-business"
+version = "1.0.0"
+description = "Standalone vulnerable demo storefront integrated with CyberDefense over HTTP/WebSocket"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.28.0",
+    "jinja2>=3.1.3",
+    "httpx>=0.27.0",
+    "websockets>=12.0",
+    "requests>=2.31.0",
+    "python-multipart>=0.0.9",
+    "pydantic>=2.0.0",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]

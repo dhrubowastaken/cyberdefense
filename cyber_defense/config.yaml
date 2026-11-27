@@ -1,0 +1,57 @@
+project:
+  name: CyberDefense
+  version: 0.2.0
+llm:
+  provider: gemini
+  gemini:
+    model: gemini-3.1-flash-lite-preview
+    temperature: 0.2
+  ollama:
+    model: llama3
+    base_url: http://localhost:11434
+    temperature: 0.2
+detection:
+  brute_force:
+    enabled: true
+    window_seconds: 300
+    failed_login_threshold: 5
+  port_scan:
+    enabled: true
+    window_seconds: 60
+    unique_port_threshold: 3
+    sensitive_probe_threshold: 2
+  privilege_escalation:
+    enabled: true
+    high_priv_users:
+    - root
+    - admin
+    - SYSTEM
+    - Administrator
+    service_accounts:
+    - www-data
+    - apache
+    - nginx
+    - httpd
+    - nobody
+  data_exfiltration:
+    enabled: true
+    window_seconds: 600
+    byte_threshold: 104857600
+behavior:
+  enabled: true
+threat_intel:
+  enabled: true
+  feed_path: data/threat_intel_feed.json
+approval:
+  auto_dismiss_false_positives: true
+  require_tier3_confirmation: true
+  auto_block_timeout_seconds: 60
+dashboard:
+  host: 0.0.0.0
+  port: 8000
+data:
+  log_dir: data
+  audit_dir: data/audits
+  db_path: cyberdefense.db
+logging:
+  level: INFO

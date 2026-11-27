@@ -1,0 +1,113 @@
+{
+  "feed_name": "CyberDefense Local Threat Intelligence & Asset Inventory Feed",
+  "updated_at": "2026-11-27",
+  "malicious_ips": {
+    "218.146.61.230": {
+      "category": "RECON_SCANNER",
+      "reputation_score": 0.92,
+      "source": "Loghub / Emerging Threats IOC Feed",
+      "tags": ["port-scanner", "automated-recon"],
+      "description": "Known external scanning host observed probing FTP/SSH/database ports."
+    },
+    "218.188.2.4": {
+      "category": "BRUTE_FORCE_BOT",
+      "reputation_score": 0.96,
+      "source": "OpenSSH Threat Intel Blocklist",
+      "tags": ["ssh-brute-force", "credential-stuffing"],
+      "description": "Hostile external IP linked to repeated PAM/SSH credential stuffing campaigns."
+    },
+    "198.51.100.77": {
+      "category": "C2_DROP_SERVER",
+      "reputation_score": 0.98,
+      "source": "AbuseCH / C2 Tracker",
+      "tags": ["command-and-control", "data-exfiltration"],
+      "description": "Untrusted external drop server associated with high-volume data exfiltration."
+    },
+    "203.0.113.88": {
+      "category": "C2_SERVER",
+      "reputation_score": 0.97,
+      "source": "External Threat Intel Feed",
+      "tags": ["c2", "exfiltration"],
+      "description": "Known malicious command-and-control endpoint."
+    },
+    "192.168.1.105": {
+      "category": "SUSPICIOUS_EXTERNAL_HOST",
+      "reputation_score": 0.85,
+      "source": "Perimeter Sensor Watchlist",
+      "tags": ["intrusion-attempt", "kill-chain"],
+      "description": "Untrusted host flagged across multi-stage reconnaissance and credential attacks."
+    },
+    "185.220.101.34": {
+      "category": "TOR_EXIT_NODE",
+      "reputation_score": 0.88,
+      "source": "Tor Exit Node Directory",
+      "tags": ["anonymizer", "tor-exit"],
+      "description": "Known Tor exit node frequently abused for anonymous credential attacks."
+    }
+  },
+  "trusted_assets": {
+    "10.0.0.5": {
+      "role": "Core Application & Database Server",
+      "owner": "Platform Engineering",
+      "criticality": "HIGH",
+      "trusted": true
+    },
+    "10.0.0.10": {
+      "role": "Authorized Security Scanner (Nessus / Qualys)",
+      "owner": "SecOps Compliance Team",
+      "criticality": "MEDIUM",
+      "trusted": true
+    },
+    "10.0.0.45": {
+      "role": "Assigned Employee Workstation (sarah)",
+      "owner": "Sarah (Finance Dept)",
+      "criticality": "LOW",
+      "trusted": true
+    },
+    "10.0.0.50": {
+      "role": "Sysadmin Management Terminal (john)",
+      "owner": "IT Infrastructure",
+      "criticality": "MEDIUM",
+      "trusted": true
+    },
+    "10.0.0.200": {
+      "role": "Internal Storage & Backup NAS",
+      "owner": "IT Operations",
+      "criticality": "HIGH",
+      "trusted": true
+    },
+    "10.0.0.101": {
+      "role": "Internal Microservice Worker",
+      "owner": "Platform Engineering",
+      "criticality": "MEDIUM",
+      "trusted": true
+    }
+  },
+  "trusted_service_accounts": [
+    "backup-svc",
+    "nessus-scanner",
+    "internal_worker"
+  ],
+  "mitre_guidance": {
+    "T1046": {
+      "name": "Network Service Discovery",
+      "summary": "Adversary is enumerating open ports and exposed services.",
+      "default_action": "BLOCK_IP"
+    },
+    "T1110": {
+      "name": "Brute Force / Credential Access",
+      "summary": "Adversary is guessing passwords or stuffing credentials against authentication portals.",
+      "default_action": "BLOCK_IP"
+    },
+    "T1068": {
+      "name": "Exploitation for Privilege Escalation",
+      "summary": "Adversary or compromised account is attempting unauthorized root or admin elevation.",
+      "default_action": "ISOLATE_HOST"
+    },
+    "T1041": {
+      "name": "Exfiltration Over C2 Channel",
+      "summary": "Sensitive internal records are being transferred in bulk to an external destination.",
+      "default_action": "BLOCK_IP"
+    }
+  }
+}

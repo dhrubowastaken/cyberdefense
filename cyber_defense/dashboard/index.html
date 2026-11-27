@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberDefense // Multi-Tenant Autonomous SOC</title>
+  <meta name="description" content="Network-Hosted Multi-Tenant SOC with Detective, UEBA Behavior, Threat Intel, Responder, and Supervisor Agents.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- View 1: Admin Login Gate -->
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="radar-ping" aria-hidden="true">
+          <span class="ping-circle"></span>
+          <span class="ping-dot"></span>
+        </div>
+        <div>
+          <h1 class="logo-title">CYBERDEFENSE <span class="logo-accent">// NETWORK SOC</span></h1>
+          <p class="logo-subtitle">Multi-Tenant Security Operations Console</p>
+        </div>
+      </div>
+
+      <form id="authForm" class="auth-form">
+        <div class="form-field">
+          <label class="section-label" for="authUsername">ADMIN USERNAME</label>
+          <input type="text" id="authUsername" class="tier3-input" placeholder="Enter admin username" required autocomplete="username">
+        </div>
+
+        <div class="form-field">
+          <label class="section-label" for="authPassword">PASSWORD</label>
+          <input type="password" id="authPassword" class="tier3-input" placeholder="Enter password" required autocomplete="current-password">
+        </div>
+
+        <div class="auth-error" id="authError" style="display:none"></div>
+
+        <button type="submit" class="btn btn-primary auth-submit-btn" id="authSubmitBtn">Sign In to SOC</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- View 2: Authenticated Multi-Tenant SOC Shell -->
+  <div class="shell" id="dashboardShell" style="display:none">
+
+    <!-- Header Section -->
+    <header class="app-header">
+      <div class="brand-area">
+        <div class="radar-ping" aria-hidden="true">
+          <span class="ping-circle"></span>
+          <span class="ping-dot"></span>
+        </div>
+        <div class="brand-copy">
+          <h1 class="logo-title">CYBERDEFENSE <span class="logo-accent">// MULTI-AGENT SOC</span></h1>
+          <p class="logo-subtitle">Detective · UEBA Behavior · Threat Intel · Responder · Supervisor Coordinator</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="header-meta">
+          <div class="engine-badge" id="engineStatusBadge">
+            <span class="badge-dot" aria-hidden="true"></span>
+            <span id="llmProviderLabel">LLM: READY</span>
+          </div>
+          <div class="link-pill" id="wsStatusPill" data-state="connecting">
+            <span class="link-dot" aria-hidden="true"></span>
+            <span id="wsStatusLabel">LINK HANDSHAKE</span>
+          </div>
+          <div class="admin-pill" id="adminBadge">
+            <span>ADMIN:</span> <strong id="adminUsernameLabel">-</strong>
+          </div>
+        </div>
+
+        <div class="header-buttons">
+          <button class="btn btn-primary" id="openAccessModalBtn">Manage Business Admins</button>
+          <button class="btn btn-ghost" id="resetClientBtn" title="Reset active client telemetry, alerts, and containment" style="display:none">Reset Client</button>
+          <button class="btn btn-ghost" id="logoutBtn">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Connected Clients Bar -->
+    <section class="clients-bar" aria-label="Connected Business Clients">
+      <div class="clients-bar-left">
+        <span class="section-label">CONNECTED CLIENTS</span>
+        <span class="count-badge" id="connectedClientsBadge">0 connected</span>
+        <div class="clients-list" id="clientsList"></div>
+      </div>
+      <div class="clients-offline-summary" id="offlineClientsSummary"></div>
+    </section>
+
+    <!-- Empty State when ZERO Clients Connected -->
+    <section class="no-clients-view" id="noClientsView">
+      <div class="no-clients-card">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M12 8v4"></path>
+            <path d="M12 16h.01"></path>
+          </svg>
+        </div>
+        <h2>No client is connected</h2>
+        <p>None of your authorized business applications are currently connected over WebSocket (<code>/ws/client</code>).</p>
+        <p class="no-clients-hint">Start a business client (such as ApexMart) on this machine or across the LAN and authenticate using its <strong>Business ID</strong> and <strong>Business Secret</strong>.</p>
+        <div class="no-clients-actions">
+          <button type="button" class="btn btn-primary" id="emptyManageAccessBtn">Register Business / Grant Access</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Client SOC Workspace -->
+    <div class="client-workspace" id="clientWorkspace" style="display:none">
+      <div class="lockdown-banner" id="lockdownBanner" style="display:none">
+        <div class="lockdown-info">
+          <strong>EMERGENCY SYSTEM SHUTDOWN ACTIVE</strong>
+          <span>This connected business is locked down under Tier 3 containment.</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="restoreSystemBtn">Lift Emergency Lockdown</button>
+      </div>
+
+      <section class="metrics" aria-label="Client telemetry">
+        <div class="metric-cell metric-cell--defcon" id="defconCard" data-level="5" style="--i:0">
+          <div class="metric-head">
+            <span class="metric-label">DEFCON STATUS · <span id="activeClientName">-</span></span>
+            <span class="metric-flag" id="defconFlag">NOMINAL</span>
+          </div>
+          <div class="metric-value defcon-val" id="defconValue">DEFCON 5</div>
+          <div class="metric-sub" id="defconSub">SYSTEM NORMAL · 5 AGENTS READY</div>
+          <div class="defcon-meter" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="metric-cell" style="--i:1">
+          <span class="metric-label">PENDING TRIAGE</span>
+          <div class="metric-value text-amber" id="pendingAlertsCount">0</div>
+          <div class="metric-sub">Ranked by Urgency Score</div>
+        </div>
+
+        <div class="metric-cell" style="--i:2">
+          <span class="metric-label">CRITICAL ATTACKS</span>
+          <div class="metric-value text-crimson" id="criticalAlertsCount">0</div>
+          <div class="metric-sub" id="totalAlertsSub">0 Total Alerts Flagged</div>
+        </div>
+
+        <div class="metric-cell" style="--i:3">
+          <span class="metric-label">ACTIVE CONTAINMENT</span>
+          <div class="metric-value text-cyan" id="containmentCount">0</div>
+          <div class="metric-sub">IPs, Accounts &amp; Isolated Hosts</div>
+        </div>
+
+        <div class="metric-cell" style="--i:4">
+          <span class="metric-label">RISKY ASSETS (UEBA)</span>
+          <div class="metric-value text-emerald" id="riskyEntitiesCount">0</div>
+          <div class="metric-sub">Flagged Hosts &amp; User Accounts</div>
+        </div>
+      </section>
+
+      <main class="dashboard-layout">
+        <section class="panel alerts-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 class="panel-title">PRIORITY-RANKED THREAT QUEUE</h2>
+              <span class="count-badge" id="alertCountBadge">0 alerts</span>
+            </div>
+            <div class="filter-tabs" role="tablist" aria-label="Alert filters">
+              <button class="tab-btn active" data-filter="all">All</button>
+              <button class="tab-btn" data-filter="pending">Urgent / Pending</button>
+              <button class="tab-btn" data-filter="critical">Critical</button>
+              <button class="tab-btn" data-filter="false_positive">Auto-Triage (FP)</button>
+              <button class="tab-btn" data-filter="actioned">Actioned</button>
+            </div>
+          </div>
+
+          <div class="alerts-body">
+            <div class="alerts-skeleton" id="alertsSkeleton" aria-live="polite">
+              <div class="sk-row"><span class="sk-chip"></span><span class="sk-line sk-w40"></span></div>
+              <span class="sk-line sk-w70"></span>
+              <span class="sk-line sk-w90"></span>
+              <div class="sk-block"></div>
+            </div>
+
+            <div class="alerts-stream" id="alertsList">
+              <div class="empty-state" id="emptyAlertsState" style="display:none">
+                <div class="empty-icon" aria-hidden="true">
+                  <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <path d="M12 8v4"></path>
+                    <path d="M12 16h.01"></path>
+                  </svg>
+                </div>
+                <h3>Client Perimeter Secure · No Active Alerts</h3>
+                <p>Live security telemetry is streaming from this connected business. Attacks will appear here ranked by AI urgency.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="side-column">
+          <div class="panel containment-panel">
+            <div class="panel-header side-tabs-header">
+              <div class="side-tabs" role="tablist">
+                <button class="side-tab-btn active" data-side-tab="containment">Containment</button>
+                <button class="side-tab-btn" data-side-tab="entities">Risky Assets (UEBA)</button>
+                <button class="side-tab-btn" data-side-tab="agents">Agent Chat</button>
+              </div>
+              <span class="status-indicator live-pulse">LIVE</span>
+            </div>
+
+            <div class="table-container side-tab-pane active" id="pane-containment">
+              <table class="data-table" id="firewallTable">
+                <thead>
+                  <tr>
+                    <th>RULE ID</th>
+                    <th>TYPE</th>
+                    <th>TARGET</th>
+                    <th>ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="firewallBody">
+                  <tr>
+                    <td colspan="4" class="empty-table-msg">No active firewall blocks, account locks, or host isolations</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-container side-tab-pane" id="pane-entities">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ASSET / USER</th>
+                    <th>TYPE</th>
+                    <th>RISK</th>
+                    <th>STATUS</th>
+                  </tr>
+                </thead>
+                <tbody id="entitiesBody">
+                  <tr>
+                    <td colspan="4" class="empty-table-msg">No elevated or compromised assets detected yet</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-container side-tab-pane" id="pane-agents">
+              <div class="agent-feed-list" id="agentFeedList">
+                <div class="empty-table-msg">Waiting for Detective, Behavior, ThreatIntel, Responder &amp; Supervisor coordination...</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel terminal-panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2 class="panel-title">LIVE CLIENT TELEMETRY</h2>
+                <span class="live-tag" id="streamFpsTag">0 ev</span>
+              </div>
+              <button class="terminal-clear-btn" id="clearTerminalBtn">Clear</button>
+            </div>
+            <div class="terminal-body" id="logTerminal">
+              <div class="log-line log-system">[SYS] Listening for authenticated client telemetry...</div>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal 1: Manage Authorized Business Admins (Business creation restricted to CLI) -->
+  <div class="modal-backdrop" id="accessModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="accessModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="accessModalTitle">BUSINESS ADMIN ACCESS MANAGEMENT</h2>
+          <p class="modal-subtitle">Create or manage admin credentials strictly for businesses you oversee. New businesses must be provisioned via server CLI.</p>
+        </div>
+        <button class="modal-close-btn" id="closeAccessModalBtn" aria-label="Close dialog">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="sim-section">
+          <label class="section-label">CREATE NEW ADMIN FOR YOUR BUSINESS</label>
+          <form id="createScopedAdminForm" class="inline-form-grid">
+            <select id="createAdminBizSelect" class="override-select"></select>
+            <input type="text" id="newAdminUsername" class="tier3-input" placeholder="New admin username" required>
+            <input type="text" id="newAdminDisplayName" class="tier3-input" placeholder="Display name (optional)">
+            <input type="password" id="newAdminPassword" class="tier3-input" placeholder="Strong password (10+ mixed chars)" required>
+            <button type="submit" class="btn btn-primary">Create Admin</button>
+          </form>
+        </div>
+
+        <div class="sim-section">
+          <label class="section-label">GRANT EXISTING ADMIN ACCESS</label>
+          <form id="grantAccessForm" class="inline-form-grid">
+            <select id="grantBizSelect" class="override-select"></select>
+            <input type="text" id="grantAdminUsername" class="tier3-input" placeholder="Existing admin username" required>
+            <button type="submit" class="btn btn-outline">Grant Access</button>
+          </form>
+        </div>
+
+        <div class="sim-section">
+          <label class="section-label">CURRENT PERMISSIONS MATRIX</label>
+          <div id="accessMatrixList" class="access-matrix-list"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="closeAccessFooterBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Tier 3 High-Impact Human Confirmation Gate -->
+  <div class="modal-backdrop" id="tier3Modal">
+    <div class="modal-card tier3-modal-card" role="dialog" aria-modal="true" aria-labelledby="tier3ModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title text-crimson" id="tier3ModalTitle">TIER 3 CRITICAL ACTION CONFIRMATION</h2>
+          <p class="modal-subtitle">High-impact response requires explicit human authorization before execution.</p>
+        </div>
+        <button class="modal-close-btn" id="closeTier3Btn" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="tier3-warning-box">
+          <p><strong>Action:</strong> <span id="tier3ActionName">-</span></p>
+          <p><strong>Target:</strong> <span id="tier3TargetName">-</span></p>
+          <p class="tier3-note">This action disrupts live traffic for the selected business client. Enter your justification below to authorize.</p>
+        </div>
+        <div class="sim-section">
+          <label class="section-label" for="tier3ReasonInput">ANALYST JUSTIFICATION (REQUIRED)</label>
+          <input type="text" id="tier3ReasonInput" class="tier3-input" value="Confirmed critical threat requiring immediate high-impact containment">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="cancelTier3Btn">Cancel</button>
+        <button class="btn act-btn-block" id="confirmTier3Btn">Authorize &amp; Execute Tier 3 Action</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="api.js"></script>
+  <script src="render.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
