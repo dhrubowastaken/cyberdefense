@@ -4,6 +4,7 @@ version = "1.0.0"
 description = "Independent black-box attack scripts for CyberDefense demonstrations"
 requires-python = ">=3.11"
 dependencies = [
+    "httpx>=0.29.0",
     "requests>=2.31.0",
 ]
 
